@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wisdom OS — App Recommendation &amp; Action Plan</title>
+<style>
+  :root {
+    --paper: #FBF8F3;
+    --ink: #2B2622;
+    --ink-soft: #5C534A;
+    --accent: #9C4A1F;
+    --accent-soft: #C4732F;
+    --line: #E5DDD1;
+    --card: #FFFFFF;
+    --tint: #F4EDE2;
+    --good: #4A7A4E;
+    --warn: #B0802B;
+    --bad: #A33B2E;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1E1B18;
+      --ink: #E8E2D9;
+      --ink-soft: #A89D91;
+      --accent: #D98B54;
+      --accent-soft: #C4732F;
+      --line: #3A342E;
+      --card: #26221E;
+      --tint: #2C2722;
+      --good: #7FB183;
+      --warn: #D3A855;
+      --bad: #D07362;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Source Serif 4", "Iowan Old Style", Georgia, "Noto Serif SC", serif;
+    line-height: 1.7;
+    font-size: 17px;
+  }
+  main { max-width: 1060px; margin: 0 auto; padding: 3rem 1.4rem 5rem; }
+  header.hero { text-align: center; padding: 2.5rem 0 2rem; border-bottom: 2px solid var(--accent); margin-bottom: 2.5rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .22em; font-size: .72rem; color: var(--accent); font-weight: 600; }
+  h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem); line-height: 1.2; margin: .6rem 0 .8rem; font-weight: 700; }
+  .hero p.sub { color: var(--ink-soft); max-width: 62ch; margin: 0 auto; font-size: 1.02rem; }
+  .meta { margin-top: 1rem; font-size: .85rem; color: var(--ink-soft); letter-spacing: .06em; }
+  .meta span { color: var(--accent); }
+  h2 { font-size: 1.55rem; margin: 3.2rem 0 .4rem; line-height: 1.25; }
+  h2 .num { color: var(--accent); font-size: 1rem; vertical-align: middle; letter-spacing: .1em; margin-right: .55rem; }
+  h3 { font-size: 1.08rem; margin: 1.4rem 0 .5rem; }
+  p { margin: .7rem 0; max-width: 74ch; }
+  .lede { color: var(--ink-soft); font-size: .98rem; max-width: 78ch; margin-bottom: 1.2rem; }
+  .callout {
+    border: 1.5px solid var(--accent);
+    background: var(--tint);
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.6rem 0;
+    max-width: 100%;
+  }
+  .callout strong { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+  th { text-align: left; font-size: .74rem; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-soft); border-bottom: 2px solid var(--accent); padding: .5rem .6rem; }
+  td { padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 600; padding: .1rem .55rem; border-radius: 999px; letter-spacing: .04em; white-space: nowrap; }
+  .tag.high { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+  .tag.med { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .tag.low { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; margin: 1.4rem 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; margin: 1.4rem 0; }
+  @media (max-width: 860px) { .grid3, .grid2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1.15rem 1.25rem;
+    display: flex; flex-direction: column;
+  }
+  .card h3 { margin-top: 0; }
+  .card .opt-num { font-size: .78rem; color: var(--accent); font-weight: 700; letter-spacing: .14em; }
+  .card.pick { border: 2px solid var(--accent); position: relative; }
+  .card.pick::after {
+    content: "RECOMMENDED CORE"; position: absolute; top: -0.7rem; right: 1rem;
+    background: var(--accent); color: var(--paper); font-size: .62rem; font-weight: 700;
+    letter-spacing: .14em; padding: .15rem .6rem; border-radius: 4px;
+  }
+  .procon { font-size: .85rem; }
+  .procon td:first-child { color: var(--good); width: 50%; }
+  .procon td:last-child { color: var(--bad); }
+  .metrics { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: auto; padding-top: .8rem; border-top: 1px dashed var(--line); font-size: .8rem; }
+  .metrics div span { display: block; }
+  .metrics .k { text-transform: uppercase; letter-spacing: .1em; font-size: .62rem; color: var(--ink-soft); }
+  .metrics .v { font-weight: 700; color: var(--accent); }
+  /* timeline */
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1.5rem 0; }
+  @media (max-width: 860px) { .timeline { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .timeline { grid-template-columns: 1fr; } }
+  .phase { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--accent-soft); border-radius: 8px; padding: .9rem 1rem; font-size: .88rem; }
+  .phase.p1 { border-top-color: var(--accent); }
+  .phase .ph-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: var(--accent); font-weight: 700; }
+  .phase .ph-time { font-size: .74rem; color: var(--ink-soft); margin-bottom: .4rem; }
+  .phase ul { margin: .3rem 0 0 1.05rem; padding: 0; }
+  .phase li { margin: .25rem 0; }
+  ul.clean { margin: .6rem 0 .6rem 1.2rem; }
+  ul.clean li { margin: .45rem 0; max-width: 72ch; }
+  .quote {
+    border-left: 3px solid var(--accent); padding: .6rem 0 .6rem 1.2rem; margin: 1.4rem 0;
+    font-style: italic; color: var(--ink-soft); max-width: 70ch; font-size: 1.02rem;
+  }
+  .quote .attr { display: block; font-style: normal; font-size: .8rem; margin-top: .4rem; letter-spacing: .08em; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .84em; background: var(--tint); padding: .08em .4em; border-radius: 4px; }
+  .arch { margin: 1.4rem 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; overflow-x: auto; }
+  .arch svg { display: block; margin: 0 auto; min-width: 640px; }
+  footer { margin-top: 4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .84rem; text-align: center; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; justify-content: center; margin: 1.6rem 0 0; font-size: .85rem; }
+  nav.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+  .notdo { background: var(--tint); border-radius: 8px; padding: 1rem 1.3rem; margin: 1.2rem 0; }
+  .notdo ul { margin-left: 1.1rem; }
+  .notdo li { margin: .4rem 0; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="kicker">Product Recommendation &amp; Action Plan</div>
+  <h1>Wisdom Operating System<br>From Conversation to Product</h1>
+  <p class="sub">An analysis of the <em>wisdom-operating-system</em> skill and the "Is IQ the best measure of intelligence?" conversation, and a plan to turn them into a web application first, a mobile app later.</p>
+  <div class="meta">Prepared for <span>Mr. Tiger</span> · July 2, 2026 · Web first, mobile later</div>
+  <nav class="toc">
+    <a href="#analysis">1 What you have</a>
+    <a href="#insight">2 The core insight</a>
+    <a href="#concepts">3 Product directions</a>
+    <a href="#features">4 MVP features</a>
+    <a href="#arch">5 Architecture</a>
+    <a href="#roadmap">6 Roadmap</a>
+    <a href="#premortem">7 Pre-mortem</a>
+    <a href="#actions">8 Next actions</a>
+  </nav>
+</header>
+
+<section id="analysis">
+  <h2><span class="num">01</span>What you already have</h2>
+  <p class="lede">This is not a cold start. Between the skill and the conversation, roughly 70% of the product's intellectual property already exists — written, tested, and in your voice.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>From the skill (the engine)</h3>
+      <ul class="clean" style="font-size:.92rem">
+        <li><strong>Operating principle</strong> — act as an external System&nbsp;2: slow down automatic thinking, pick the smallest useful framework, produce a concrete artifact, keep the human's judgment central.</li>
+        <li><strong>Request classifier</strong> — decision / problem framing / risk review / communication / root cause / reflection, plus detection of rushed or emotional states.</li>
+        <li><strong>Toolkit router</strong> — a routing table mapping situations to nine frameworks (MECE, issue trees, pyramid principle, 2×2, second-order, inversion, pre-mortem, five whys, System&nbsp;1/2), with compound workflows and a stop rule.</li>
+        <li><strong>Decision ledger</strong> — a full entry template with review dates, assumptions, confidence, outcome, and reflection questions. This is a database schema in disguise.</li>
+        <li><strong>Guardrails &amp; evals</strong> — challenge bad premises, right-size advice to stakes, 10 eval cases with a rubric. This is your QA suite in disguise.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>From the conversation (the soul)</h3>
+      <ul class="clean" style="font-size:.92rem">
+        <li><strong>The thesis</strong> — IQ is a subset. Intelligence is what your cat has. Wisdom is not innate: it is meta-thinking applied consistently over time. Consciousness is the foundation, intelligence builds on it, wisdom builds on that.</li>
+        <li><strong>The killer feature request</strong> — <em>"I wish I could build a beforeToolUse hook for my brain."</em> An external checkpoint that fires before System&nbsp;1 commits you to a bad decision.</li>
+        <li><strong>The market critique</strong> — agentic AIs are trained agreeable; they optimize next steps but never ask "should we even be doing this?" An AI that challenges premises is the underserved position.</li>
+        <li><strong>Content assets</strong> — "Expressway to Wisdom" (blog), "Three Things" (dramatic social, EN), the native-Chinese rewrite, and a polished magazine-style HTML edition. Ready-made onboarding and marketing material, already slop-checked.</li>
+        <li><strong>Personal texture</strong> — Jay Jay the 田园猫, the friend's story, the AWS (Artificial Wisdom Service) joke. Brand voice you cannot buy.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="insight">
+  <h2><span class="num">02</span>The core insight: build the hook, not another chatbot</h2>
+  <p>The obvious product — "chat with an AI about your decisions" — already exists a hundred times over, and generic chatbots do it for free. What does <em>not</em> exist is the thing you asked for in the conversation:</p>
+  <div class="quote">
+    "You can't automate the awareness part, but you can build a skill that acts as an external System&nbsp;2 trigger… It doesn't make you aware — but it creates a checkpoint where awareness becomes possible."
+    <span class="attr">— from the conversation, on making System&nbsp;1/2 a Claude skill</span>
+  </div>
+  <div class="callout">
+    <strong>Positioning:</strong> Wisdom OS is not a chatbot. It is a <strong>checkpoint system for your brain</strong> — a beforeToolUse hook for life decisions — with an AI coach that is deliberately trained to challenge you, and a decision ledger that compounds your judgment the way an index fund compounds money. The tagline writes itself: <em>invest in yourself, compound daily.</em>
+  </div>
+  <p>Three properties keep it defensible against "I could just ask ChatGPT": the <strong>adversarial stance</strong> (challenge premises first, guardrails baked in — the opposite of the agreeable default), the <strong>artifact contract</strong> (every session ends in a concrete tree, matrix, pre-mortem table, or ledger entry — not a wall of chat), and the <strong>longitudinal ledger</strong> (review dates, calibration stats, and a record of which frameworks actually helped <em>you</em> — data a generic chat cannot accumulate).</p>
+</section>
+
+<section id="concepts">
+  <h2><span class="num">03</span>Three product directions, one recommendation</h2>
+  <p class="lede">Applying your own 2×2 (user value × defensibility), three plausible shapes emerge. Structured identically so you can compare across.</p>
+
+  <div class="grid3">
+    <article class="card">
+      <div class="opt-num">OPTION A</div>
+      <h3>AI Decision Coach</h3>
+      <p style="font-size:.9rem">Chat-first. User brings a decision; the coach classifies it, routes to the smallest framework, challenges premises, and produces an artifact.</p>
+      <table class="procon">
+        <tr><th>Pro</th><th>Con</th></tr>
+        <tr><td>Skill ports almost directly to prompts</td><td>Looks like ChatGPT at a glance</td></tr>
+        <tr><td>Immediate wow in first session</td><td>Low retention between decisions</td></tr>
+      </table>
+      <div class="metrics">
+        <div><span class="k">Build effort</span><span class="v">Low</span></div>
+        <div><span class="k">Defensibility</span><span class="v">Medium</span></div>
+        <div><span class="k">Retention</span><span class="v">Low</span></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="opt-num">OPTION B</div>
+      <h3>Wisdom Trainer</h3>
+      <p style="font-size:.9rem">Duolingo-for-judgment. Daily micro-lessons on the nine frameworks, practice scenarios, streaks and points.</p>
+      <table class="procon">
+        <tr><th>Pro</th><th>Con</th></tr>
+        <tr><td>Habit loop built in</td><td>Heavy content production treadmill</td></tr>
+        <tr><td>Essays seed the curriculum</td><td>Practice ≠ real decisions; feels like homework</td></tr>
+      </table>
+      <div class="metrics">
+        <div><span class="k">Build effort</span><span class="v">High</span></div>
+        <div><span class="k">Defensibility</span><span class="v">Low</span></div>
+        <div><span class="k">Retention</span><span class="v">Medium</span></div>
+      </div>
+    </article>
+
+    <article class="card pick">
+      <div class="opt-num">OPTION C</div>
+      <h3>Checkpoint + Ledger</h3>
+      <p style="font-size:.9rem">Tool-first. User-defined triggers ("money &gt; $500", "emotionally charged message", "new commitment") open a guided pause; every big decision lands in a ledger with a review date. Coach is embedded, not the headline.</p>
+      <table class="procon">
+        <tr><th>Pro</th><th>Con</th></tr>
+        <tr><td>Unique — nobody ships a brain hook</td><td>Checkpoint UX needs care to avoid nagging</td></tr>
+        <tr><td>Ledger data compounds & retains</td><td>Value shows over weeks, not minutes</td></tr>
+      </table>
+      <div class="metrics">
+        <div><span class="k">Build effort</span><span class="v">Medium</span></div>
+        <div><span class="k">Defensibility</span><span class="v">High</span></div>
+        <div><span class="k">Retention</span><span class="v">High</span></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="callout">
+    <strong>Recommendation: C as the spine, A embedded inside it, B deferred.</strong> Ship the checkpoint-and-ledger tool with the coach woven into every flow (the coach is <em>how</em> a checkpoint or ledger entry gets filled in). Option A alone is a demo, not a product; Option B is a content business you can bolt on later using the essays. C is the only shape that matches the conversation's genuinely novel idea — and its data moat grows with every decision logged.
+  </div>
+</section>
+
+<section id="features">
+  <h2><span class="num">04</span>MVP feature set (web)</h2>
+  <p class="lede">Each feature maps to an asset you already own — nothing here is invented from scratch.</p>
+  <table>
+    <tr><th style="width:24%">Feature</th><th>What it does</th><th style="width:26%">Source asset</th></tr>
+    <tr>
+      <td><strong>Decision intake</strong></td>
+      <td>One box: "What are you deciding / stuck on?" Classifier sorts it (decision, problem, risk, reflection, vent) and detects rushed/emotional framing before anything else happens.</td>
+      <td>SKILL.md "First Move" + system-one-system-two.md</td>
+    </tr>
+    <tr>
+      <td><strong>Framework router</strong></td>
+      <td>Picks the <em>smallest useful</em> framework and says why. Never dumps all nine. Stop rule enforced: one clear next action ends the session.</td>
+      <td>toolkit-router.md (the table is the routing logic)</td>
+    </tr>
+    <tr>
+      <td><strong>Adversarial coach</strong></td>
+      <td>Claude-powered dialogue whose system prompt leads with "challenge bad premises before optimizing them." Asks "and then what?", steelmans the opposite, refuses to be agreeable.</td>
+      <td>Skill guardrails + the conversation's critique of agreeable AI</td>
+    </tr>
+    <tr>
+      <td><strong>Artifact builder</strong></td>
+      <td>Every session ends in a rendered artifact: 2×2 matrix, pre-mortem table, why-chain, issue tree, or memo — editable, saveable, exportable.</td>
+      <td>Output contract in SKILL.md; nine reference files define each artifact</td>
+    </tr>
+    <tr>
+      <td><strong>Decision ledger</strong></td>
+      <td>Structured entries (stakes, reversibility, assumptions, confidence, review date). Email/push reminder on the review date; guided reflection converts outcome into a "model update". Calibration dashboard over time.</td>
+      <td>decision-ledger.md template = the schema</td>
+    </tr>
+    <tr>
+      <td><strong>Checkpoints <span class="tag med">v1 light</span></strong></td>
+      <td>User defines personal tripwires. In v1 these are manual: a big "Pause" button and a browser-notification review-date nudge. Full ambient triggers arrive with mobile.</td>
+      <td>"beforeToolUse hook for my brain" — the conversation's crown jewel</td>
+    </tr>
+    <tr>
+      <td><strong>Learn section</strong></td>
+      <td>The essays (EN + 中文) as the front door, plus one page per framework. Doubles as SEO surface and onboarding.</td>
+      <td>Expressway to Wisdom, Three Things (EN/ZH/HTML), nine reference files</td>
+    </tr>
+  </table>
+  <p style="font-size:.9rem; color:var(--ink-soft)"><strong>Success metrics for the MVP:</strong> decisions logged per user per week · review-date completion rate · % of sessions where the user revises their initial framing after being challenged (the "challenge value" metric — this is the one that proves the anti-agreeable thesis).</p>
+</section>
+
+<section id="arch">
+  <h2><span class="num">05</span>Architecture — Spring-native, mobile-ready</h2>
+  <p class="lede">You code in Java Spring, so the backend is Spring Boot. The one structural rule that protects the mobile future: <strong>the web UI is just another API client</strong>. No server-side rendering of app state, no session-coupled controllers.</p>
+
+  <div class="arch">
+    <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#9C4A1F"/>
+        </marker>
+      </defs>
+      <!-- clients -->
+      <rect x="20" y="30" width="180" height="70" rx="10" fill="none" stroke="#9C4A1F" stroke-width="2"/>
+      <text x="110" y="60" text-anchor="middle" font-size="15" fill="#9C4A1F" font-weight="bold">React PWA (web)</text>
+      <text x="110" y="82" text-anchor="middle" font-size="11" fill="#8a7f73">Vite · installable · Phase 1</text>
+      <rect x="20" y="120" width="180" height="70" rx="10" fill="none" stroke="#C4732F" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="110" y="150" text-anchor="middle" font-size="15" fill="#C4732F" font-weight="bold">Mobile app</text>
+      <text x="110" y="172" text-anchor="middle" font-size="11" fill="#8a7f73">React Native / Capacitor · Phase 4</text>
+      <!-- api gateway -->
+      <rect x="290" y="65" width="220" height="100" rx="10" fill="none" stroke="#9C4A1F" stroke-width="2.5"/>
+      <text x="400" y="95" text-anchor="middle" font-size="16" fill="#9C4A1F" font-weight="bold">Spring Boot 3 · Java 21</text>
+      <text x="400" y="117" text-anchor="middle" font-size="11" fill="#8a7f73">REST API · Spring Security (JWT)</text>
+      <text x="400" y="135" text-anchor="middle" font-size="11" fill="#8a7f73">Spring Data JPA · Flyway</text>
+      <text x="400" y="153" text-anchor="middle" font-size="11" fill="#8a7f73">Scheduler → review reminders</text>
+      <!-- coach service -->
+      <rect x="290" y="205" width="220" height="90" rx="10" fill="none" stroke="#9C4A1F" stroke-width="2"/>
+      <text x="400" y="233" text-anchor="middle" font-size="14" fill="#9C4A1F" font-weight="bold">Coach Orchestrator</text>
+      <text x="400" y="252" text-anchor="middle" font-size="11" fill="#8a7f73">Spring AI · classifier → router →</text>
+      <text x="400" y="268" text-anchor="middle" font-size="11" fill="#8a7f73">framework prompts (ported skill files)</text>
+      <text x="400" y="284" text-anchor="middle" font-size="11" fill="#8a7f73">guardrail system prompt · eval harness</text>
+      <!-- claude -->
+      <rect x="620" y="215" width="180" height="70" rx="10" fill="none" stroke="#C4732F" stroke-width="2"/>
+      <text x="710" y="245" text-anchor="middle" font-size="14" fill="#C4732F" font-weight="bold">Claude API</text>
+      <text x="710" y="265" text-anchor="middle" font-size="11" fill="#8a7f73">streaming · prompt caching</text>
+      <!-- db -->
+      <rect x="620" y="65" width="180" height="100" rx="10" fill="none" stroke="#9C4A1F" stroke-width="2"/>
+      <text x="710" y="95" text-anchor="middle" font-size="14" fill="#9C4A1F" font-weight="bold">PostgreSQL</text>
+      <text x="710" y="115" text-anchor="middle" font-size="11" fill="#8a7f73">users · decisions · artifacts</text>
+      <text x="710" y="132" text-anchor="middle" font-size="11" fill="#8a7f73">reviews · checkpoints</text>
+      <text x="710" y="149" text-anchor="middle" font-size="11" fill="#8a7f73">calibration stats</text>
+      <!-- arrows -->
+      <line x1="200" y1="65" x2="288" y2="95" stroke="#9C4A1F" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="200" y1="155" x2="288" y2="135" stroke="#C4732F" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+      <line x1="510" y1="115" x2="618" y2="115" stroke="#9C4A1F" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="400" y1="165" x2="400" y2="203" stroke="#9C4A1F" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="510" y1="250" x2="618" y2="250" stroke="#C4732F" stroke-width="2" marker-end="url(#arr)"/>
+    </svg>
+  </div>
+
+  <table>
+    <tr><th style="width:26%">Decision</th><th>Choice</th><th style="width:38%">Why</th></tr>
+    <tr><td>Backend</td><td>Spring Boot 3.x, Java 21, REST + JWT</td><td>Your home turf; velocity beats novelty for a solo build</td></tr>
+    <tr><td>LLM integration</td><td>Spring AI with the Anthropic provider</td><td>First-class Claude support inside the Spring ecosystem; prompt templates map 1:1 to the skill's reference files</td></tr>
+    <tr><td>Frontend</td><td>React + Vite as an installable PWA</td><td>PWA gives "app on the phone" for free in Phase 1; React skills transfer directly to React Native in Phase 4</td></tr>
+    <tr><td>Database</td><td>PostgreSQL + Flyway migrations</td><td>The ledger template is naturally relational; calibration queries are SQL</td></tr>
+    <tr><td>Hosting</td><td>DigitalOcean droplet + managed Postgres</td><td>You already operate DO infrastructure; deploy with your existing local-first CI/CD workflow</td></tr>
+    <tr><td>Mobile path</td><td>PWA → Capacitor wrap → React Native if traction</td><td>Ship the checkpoint notifications natively only after the web loop is proven</td></tr>
+  </table>
+  <p style="font-size:.9rem; color:var(--ink-soft)">Privacy note: decision ledgers are intimate data (money, relationships, career). Encrypt at rest, offer export/delete from day one, and say so plainly — it is also a marketing point against ad-funded competitors.</p>
+</section>
+
+<section id="roadmap">
+  <h2><span class="num">06</span>Roadmap</h2>
+  <p class="lede">Four phases, each ending in something usable. Dates assume part-time solo effort alongside your other projects; compress if you dedicate focus.</p>
+  <div class="timeline">
+    <div class="phase p1">
+      <div class="ph-label">Phase 0 · Foundation</div>
+      <div class="ph-time">~2 weeks · July 2026</div>
+      <ul>
+        <li>Outcome brief (use your outcome-brief skill)</li>
+        <li>Port skill files → prompt template pack</li>
+        <li>Schema from decision-ledger.md</li>
+        <li>Name/domain; publish essays as landing page</li>
+      </ul>
+    </div>
+    <div class="phase p1">
+      <div class="ph-label">Phase 1 · Core loop MVP</div>
+      <div class="ph-time">~6–8 weeks · Aug–Sep 2026</div>
+      <ul>
+        <li>Intake → classify → route → coach → artifact</li>
+        <li>Decision ledger CRUD + review dates</li>
+        <li>Email reminders; auth; deploy to DO</li>
+        <li>Dogfood on your own decisions daily</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="ph-label">Phase 2 · Compounding</div>
+      <div class="ph-time">~6 weeks · Oct–Nov 2026</div>
+      <ul>
+        <li>Guided outcome reflections + calibration dashboard</li>
+        <li>Manual checkpoints ("Pause" flow) + browser notifications</li>
+        <li>Learn section (9 frameworks + essays EN/中文)</li>
+        <li>Invite 10–20 beta users; watch the challenge-value metric</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <div class="ph-label">Phase 3–4 · Monetize &amp; mobile</div>
+      <div class="ph-time">Dec 2026 →</div>
+      <ul>
+        <li>Freemium: 3 ledger decisions/mo free; unlimited + calibration for ~$8/mo</li>
+        <li>Capacitor wrap → real push-notification checkpoints</li>
+        <li>React Native only if retention proves out</li>
+        <li>Optional: Option B trainer content as engagement layer</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="premortem">
+  <h2><span class="num">07</span>Pre-mortem — it's July 2027 and this failed. Why?</h2>
+  <p class="lede">Dogfooding the product's own framework on the product itself.</p>
+  <table>
+    <tr><th>Failure cause</th><th style="width:12%">Likelihood</th><th>Prevention, decided now</th></tr>
+    <tr>
+      <td>The coach drifted agreeable — beta users got compliments, not challenges, and the differentiator evaporated</td>
+      <td><span class="tag high">High</span></td>
+      <td>Port the skill's 10 eval cases into an automated harness; run on every prompt change. "Challenges premise" is a release gate, not a hope.</td>
+    </tr>
+    <tr>
+      <td>Retention died between decisions — people don't make big decisions weekly</td>
+      <td><span class="tag high">High</span></td>
+      <td>Review dates are the retention engine: every logged decision schedules a future return visit. Add a 2-minute weekly reflection as the small-ritual floor.</td>
+    </tr>
+    <tr>
+      <td>Scope creep — trainer, community, journaling, mood tracking all crept into the MVP and nothing shipped</td>
+      <td><span class="tag med">Medium</span></td>
+      <td>The "not doing" list below, kept in the repo README. New ideas go to a Phase 5 parking lot.</td>
+    </tr>
+    <tr>
+      <td>Claude API costs outran revenue at free tier</td>
+      <td><span class="tag med">Medium</span></td>
+      <td>Prompt caching, small model for classification, cap free sessions, meter from day one so unit economics are visible.</td>
+    </tr>
+    <tr>
+      <td>Nobody trusted an app with their most sensitive decisions</td>
+      <td><span class="tag med">Medium</span></td>
+      <td>Encryption at rest, export/delete, no ads, plain-language privacy page — shipped in Phase 1, not retrofitted.</td>
+    </tr>
+    <tr>
+      <td>Generic AI assistants shipped "decision coach" modes and flattened the category</td>
+      <td><span class="tag low">Low-Med</span></td>
+      <td>They will stay agreeable (market forces — your own observation). The moat is the adversarial stance + personal calibration history they can't accumulate.</td>
+    </tr>
+  </table>
+
+  <div class="notdo">
+    <h3 style="margin-top:0">Explicitly not doing (v1)</h3>
+    <ul>
+      <li>No social feed, no sharing decisions publicly, no community features.</li>
+      <li>No native mobile app before the web loop proves retention.</li>
+      <li>No gamified curriculum (Option B) — the ledger is the habit loop.</li>
+      <li>No multi-model support — Claude only, tuned deeply, not broadly.</li>
+      <li>No autonomous writes to a user's ledger — the skill's own guardrail: the human stays central.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="actions">
+  <h2><span class="num">08</span>Next actions</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th>Action</th><th style="width:22%">When</th></tr>
+    <tr><td>1</td><td>Run the <code>outcome-brief</code> skill against this plan to lock scope into a Claude Code-ready brief</td><td>This week</td></tr>
+    <tr><td>2</td><td>Port the nine reference files + guardrails into a versioned prompt-template pack (the coach's brain)</td><td>This week</td></tr>
+    <tr><td>3</td><td>Translate <code>decision-ledger.md</code> into the Postgres schema + Flyway migration</td><td>Week 2</td></tr>
+    <tr><td>4</td><td>Pick the name and register the domain; publish the two essays as the landing page to start collecting emails</td><td>Week 2</td></tr>
+    <tr><td>5</td><td>Scaffold Spring Boot 3 + Spring AI + React PWA monorepo; wire one end-to-end slice (intake → route → artifact)</td><td>Weeks 3–4</td></tr>
+    <tr><td>6</td><td>Build the eval harness from <code>evals/</code> before polishing prompts — the anti-agreeable gate</td><td>Weeks 3–4</td></tr>
+    <tr><td>7</td><td>Dogfood: log every real decision you make in the app for 30 days; your own review-date return rate is the first retention data</td><td>From first deploy</td></tr>
+  </table>
+  <div class="callout" style="margin-top:2rem">
+    <strong>The one-sentence version:</strong> build the checkpoint-and-ledger tool (Option C) on Spring Boot + Claude, with the adversarial coach inside every flow, ship the web PWA by autumn, and let the mobile app earn its existence from retention data — <em>protect the downside, and the upside will take care of itself.</em>
+  </div>
+</section>
+
+<footer>
+  Wisdom Operating System · analysis based on the wisdom-operating-system skill and the "Is IQ the best measure of intelligence?" conversation (Apr–Jun 2026) · prepared July 2, 2026
+</footer>
+
+</main>
+</body>
+</html>

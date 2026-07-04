@@ -1,0 +1,15 @@
+services:
+  wisdom-os:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+    volumes:
+      - wisdom-data:/data
+
+volumes:
+  wisdom-data:

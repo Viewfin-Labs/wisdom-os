@@ -1,0 +1,10 @@
+# local machine / tooling
+.claude/
+.DS_Store
+*.log
+
+# never publish: secrets, user data, backups (also guarded by app/.gitignore)
+app/.env
+app/data/
+app/backups/
+app/evals/results*.tsv

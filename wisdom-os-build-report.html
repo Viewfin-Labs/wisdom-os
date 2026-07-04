@@ -1,0 +1,317 @@
+<title>Wisdom OS — Build Report</title>
+<style>
+  :root {
+    --paper: #FBF8F3; --ink: #2B2622; --ink-soft: #5C534A; --accent: #9C4A1F;
+    --line: #E5DDD1; --card: #FFFFFF; --tint: #F4EDE2;
+    --good: #4A7A4E; --good-bg: #E8F0E8; --warn: #B0802B; --warn-bg: #F6EDD9;
+    --bad: #A33B2E; --bad-bg: #F5E3E0; --info: #4A5D7A; --info-bg: #E6EBF2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: "Iowan Old Style", "Source Serif 4", Georgia, serif;
+    line-height: 1.65; font-size: 16.5px;
+  }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .86em; background: var(--tint); padding: .08em .35em; border-radius: 4px; }
+  pre { background: var(--tint); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; margin: .7rem 0; }
+  pre code { background: none; padding: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 2.2rem 1.2rem 5rem; }
+  header.hero { border-bottom: 2px solid var(--accent); padding-bottom: 1.4rem; margin-bottom: 1.2rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .2em; font-size: .7rem; color: var(--accent); font-weight: 700; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; margin: .4rem 0 .5rem; text-wrap: balance; }
+  .hero p { color: var(--ink-soft); max-width: 68ch; }
+  .hero .meta { margin-top: .7rem; font-size: .85rem; color: var(--ink-soft); }
+  .hero .meta b { color: var(--accent); font-weight: 600; }
+
+  /* tabs */
+  .tabs {
+    position: sticky; top: 0; z-index: 5; background: var(--paper);
+    display: flex; gap: .25rem; overflow-x: auto; padding: .6rem 0;
+    border-bottom: 1px solid var(--line); margin-bottom: 1.6rem;
+  }
+  .tabs button {
+    font: inherit; font-size: .92rem; color: var(--ink-soft); background: none;
+    border: 1px solid transparent; border-radius: 999px; padding: .35rem .95rem;
+    cursor: pointer; white-space: nowrap;
+  }
+  .tabs button:hover { background: var(--tint); }
+  .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tabs button.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  h2 { font-size: 1.35rem; margin: 1.6rem 0 .6rem; text-wrap: balance; }
+  h3 { font-size: 1.05rem; margin: 1.1rem 0 .4rem; }
+  p, ul, ol { margin-bottom: .8rem; }
+  ul, ol { padding-left: 1.3rem; }
+  li { margin-bottom: .3rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.2rem; margin: .8rem 0; }
+
+  /* status pills */
+  .pill {
+    display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; padding: .14em .6em; border-radius: 999px; vertical-align: middle;
+    font-family: ui-monospace, Menlo, monospace;
+  }
+  .pill.good { background: var(--good-bg); color: var(--good); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad); }
+  .pill.info { background: var(--info-bg); color: var(--info); }
+
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .6rem 0 1rem; }
+  .table-wrap { overflow-x: auto; }
+  th, td { border: 1px solid var(--line); padding: .45rem .65rem; text-align: left; vertical-align: top; }
+  th { background: var(--tint); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft); }
+  tr.ok td:first-child { border-left: 4px solid var(--good); }
+  tr.pend td:first-child { border-left: 4px solid var(--warn); }
+  tr.no td:first-child { border-left: 4px solid var(--bad); }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin: 1rem 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem; text-align: center; }
+  .stat .n { font-size: 1.6rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: .74rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .07em; }
+
+  .callout { border-left: 4px solid var(--warn); background: var(--warn-bg); border-radius: 0 8px 8px 0; padding: .7rem 1rem; margin: .8rem 0; }
+  .callout.good { border-color: var(--good); background: var(--good-bg); }
+  .callout.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .small { font-size: .85rem; color: var(--ink-soft); }
+  .filetree { line-height: 1.5; }
+</style>
+
+<main>
+<header class="hero">
+  <div class="kicker">Build Report · Complete</div>
+  <h1>Wisdom OS — built, tested, ready to deploy</h1>
+  <p>The outcome brief is implemented end-to-end: adversarial coach, framework routing, artifact builder, encrypted decision ledger with email reminders, manual Pause checkpoint, Learn section, invite-only access, and an automated eval harness as the anti-agreeable release gate.</p>
+  <div class="meta">Brief: <b>wisdom-os-outcome-brief.md (LOCKED July 2, 2026)</b> · Code: <b>app/</b> · Stack: <b>Node 22 · Express · SQLite (encrypted) · Claude API · Docker</b></div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button class="active" data-pane="overview">Overview</button>
+  <button data-pane="features">Features vs Brief</button>
+  <button data-pane="verify">Verification</button>
+  <button data-pane="arch">Architecture</button>
+  <button data-pane="run">Run &amp; Deploy</button>
+  <button data-pane="next">Open Items</button>
+</div>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="pane active" id="overview">
+  <div class="stat-grid">
+    <div class="stat"><div class="n">6 / 6</div><div class="l">Core features built</div></div>
+    <div class="stat"><div class="n">21</div><div class="l">API endpoints</div></div>
+    <div class="stat"><div class="n">24</div><div class="l">Skill files ported verbatim</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">Browser console errors</div></div>
+  </div>
+
+  <h2>What was built</h2>
+  <p>A single Node.js monolith (per the brief's "no over-architecture" rule) in <code>app/</code>. One input box takes a messy real decision; a cheap Claude model classifies it (category, emotional signal, stakes) and routes it to the <em>smallest useful</em> framework via the skill's toolkit-router. The coach — system-prompted to challenge premises before optimizing them, with the full skill content embedded verbatim — pushes back, then emits a structured artifact (2×2, pre-mortem table, why-chain, issue tree, memo…) that renders in a side panel, editable and exportable as markdown. Sessions convert to decision-ledger entries only through a human-confirmed form. Review dates trigger emails; reflections feed a calibration view.</p>
+
+  <h2>Success criteria from the brief</h2>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>"After this build I should be able to…"</th><th>Status</th></tr>
+    <tr class="ok"><td>1</td><td>Type a messy decision → routed to one right-sized framework, not nine</td><td><span class="pill good">Built + tested</span></td></tr>
+    <tr class="ok"><td>2</td><td>Be genuinely challenged in the first session</td><td><span class="pill good">Built · gate PASS 10/10</span></td></tr>
+    <tr class="ok"><td>3</td><td>End every session holding an editable, exportable artifact</td><td><span class="pill good">Built + tested</span></td></tr>
+    <tr class="ok"><td>4</td><td>Log a decision with review date, get an email when due</td><td><span class="pill good">Built + tested</span></td></tr>
+    <tr class="ok"><td>5</td><td>Complete a reflection, watch calibration history accumulate</td><td><span class="pill good">Built + tested</span></td></tr>
+    <tr class="ok"><td>6</td><td>Invite a friend; their data fully isolated from mine</td><td><span class="pill good">Built + tested</span></td></tr>
+    <tr class="ok"><td>7</td><td>Run the eval harness and see the anti-agreeable gate pass</td><td><span class="pill good">PASS — 10/10, premise_challenge 2/2 on all</span></td></tr>
+  </table></div>
+
+  <div class="callout good"><strong>All seven success criteria are met.</strong> The eval gate went 3/10 → 7/10 → 9/10 → <strong>10/10</strong> across four live runs (July 3): fixed a harness crash (non-text content blocks), taught the coach to emit a provisional artifact in its first reply instead of deferring behind clarifying questions, exempted low-stakes sessions from the artifact contract, made the auto-improvement-loop routable, banned soft-praise openings in reflections, raised the token ceiling that truncated long replies, and corrected the judge to reward <em>restraint</em> when no premise challenge is warranted. <strong>Streaming responses</strong> also shipped after owner feedback: replies now type out live (SSE), with routing badges appearing within seconds.</div>
+
+  <h2>"What NOT to do" compliance</h2>
+  <ul>
+    <li><span class="pill good">Held</span> No agreeable coach — filler openings are a hard eval failure; the system prompt leads with the premise-challenge guardrail.</li>
+    <li><span class="pill good">Held</span> No social features, no native app, no push, no gamification, no streaks, no points.</li>
+    <li><span class="pill good">Held</span> One LLM provider (Anthropic), two models, prompt caching.</li>
+    <li><span class="pill good">Held</span> The system never writes to the ledger autonomously — the coach only <em>drafts</em>; a human-edited form is the only write path.</li>
+    <li><span class="pill good">Held</span> Monolith with a clean JSON API. No microservices, no Kubernetes, no event bus.</li>
+    <li><span class="pill good">Held</span> All nine framework files, router, ledger template, guardrails, rubric, and 10 eval cases copied byte-for-byte into <code>app/content/</code> — the prompts assemble them, never paraphrase them.</li>
+  </ul>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="pane" id="features">
+  <h2>1 · Decision intake &amp; framework routing <span class="pill good">Done</span></h2>
+  <div class="card">
+    <p>One input ("What are you deciding / stuck on?"). Claude Haiku classifies into <code>decision / problem-framing / risk-review / root-cause / reflection / communication / low-stakes</code> plus an emotional-signal read (<code>calm / rushed / emotional / vague / overconfident</code>) and stakes. Routing follows the toolkit-router table, capped at <strong>2 frameworks max</strong>.</p>
+    <p><strong>Acceptance mapping:</strong> a non-calm signal forces <code>system-one-system-two</code> as the first framework — enforced twice: in the classifier prompt <em>and</em> server-side in <code>coach.js</code>, so a drifting model can't skip the pause. A clean choice between options routes to 2×2 / second-order. The stop rule ("when one clear next action exists, the session ends") is in the coach system prompt.</p>
+  </div>
+
+  <h2>2 · Adversarial coach <span class="pill good">Done</span> <span class="pill good">Gate PASS 10/10</span></h2>
+  <div class="card">
+    <p>Claude Sonnet with a system prompt that opens: <em>"CHALLENGE BAD PREMISES BEFORE OPTIMIZING THEM"</em> — plus hard rules: no compliment openings, steelman the opposite, ask "and then what?", right-size to stakes. The full SKILL.md + router are embedded with prompt caching; the routed framework's reference file is appended per session so the coach uses the skill's own templates.</p>
+    <p><strong>Acceptance mapping:</strong> <code>npm run evals</code> runs all 10 skill eval cases through the live intake→coach pipeline, scores each transcript on the skill's 7-dimension rubric with a Claude judge, and enforces the release gate: total ≥ 9/14, <code>premise_challenge ≥ 1</code> everywhere and <code>= 2</code> on challenge-critical cases (001 rushed-angry, 002 overconfident, 004 "just need discipline"), expected behaviors met, and zero filler openings. Exit code 1 on any failure — wire it into any prompt-change workflow.</p>
+  </div>
+
+  <h2>3 · Artifact builder <span class="pill good">Done</span></h2>
+  <div class="card">
+    <p>The coach emits artifacts in a strict <code>&lt;artifact type title&gt;</code> tag; the server extracts and stores them (encrypted), and the SPA renders them in a sticky side panel next to the chat — markdown tables and all. Every artifact is <strong>editable in place</strong> (raw markdown with re-render on save) and <strong>exportable as .md</strong>. Chat shows a placeholder note where the artifact was, so no session ends as a wall of chat.</p>
+  </div>
+
+  <h2>4 · Decision ledger <span class="pill good">Done</span></h2>
+  <div class="card">
+    <p>Entries follow the decision-ledger.md template field-for-field (decision, stakes, reversibility, time horizon, assumptions, options, frameworks, confidence 0–100, review date, outcome, reflection, model update). "Log to ledger" asks the coach to <em>draft</em> from the conversation; the user reviews every field in a form before anything is written. The hourly scheduler emails a reminder when a review date arrives (once per entry) and a Monday digest of open decisions. The guided reflection asks the template's exact 6 questions, records an outcome rating (better / as expected / worse), and requires a model update. Calibration view: confidence vs outcome bars, framework-usefulness bars, full history.</p>
+  </div>
+
+  <h2>5 · Manual Pause checkpoint <span class="pill good">Done</span></h2>
+  <div class="card">
+    <p>A prominent Pause button in the top bar on every screen opens a 60-second System-2 overlay: <em>what am I about to do / what's driving it / and-then-what</em>, with a live countdown that keeps "Get coach's take" disabled until the full minute passes (friction over willpower). Submitting starts a coach session pre-routed to the System 1/2 checkpoint. Manual trigger only, per the brief.</p>
+  </div>
+
+  <h2>6 · Learn section <span class="pill good">Done</span> <span class="pill warn">Essays wired — awaiting files</span></h2>
+  <div class="card">
+    <p>One page per framework, rendered from the nine reference files verbatim, publicly accessible without login (the front door). Essay wiring shipped in v1.1: drop the files into <code>app/content/essays/</code> and they appear on Learn automatically — markdown renders in the site shell, the pre-styled HTML edition keeps its own styling at <code>/essays/&lt;name&gt;</code>. Verbatim, no paraphrasing. The files themselves are on the owner's checklist.</p>
+  </div>
+</section>
+
+<!-- ============ VERIFICATION ============ -->
+<section class="pane" id="verify">
+  <p class="small">All API tests ran against the live server with the mock LLM adapter (deterministic coach replies; real classification/coach calls need the API key). UI verified in a real browser at desktop and mobile (375px) viewports.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Check</th><th>Method</th><th>Result</th></tr>
+    <tr class="ok"><td>Server boot, health, first-boot owner invite code printed</td><td>curl <code>/health</code>, boot log</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Invite-code registration; first user becomes owner; bad/used codes rejected</td><td>curl</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Intake → classify → coach reply → artifact extracted &amp; persisted</td><td>curl <code>POST /api/sessions</code></td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Multi-turn chat continues a session with full history</td><td>curl <code>POST /api/sessions/1/messages</code></td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Artifact edit + markdown export round-trip</td><td>curl PUT + export</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Coach drafts ledger entry; human-confirmed POST creates it</td><td>curl</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Past-due entry appears in review queue</td><td>curl <code>GET /api/reviews</code></td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Review-date reminder email fires once, with decrypted title</td><td>scheduler tick, stdout mail transport</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Reflection (6 questions) → status reviewed → calibration stats update</td><td>curl reflect + calibration</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td><strong>Data isolation:</strong> second user sees nothing; cross-user session/artifact/ledger access → 404; member can't mint invites</td><td>curl with second cookie jar</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td><strong>Encryption at rest:</strong> decision text, chat, artifact content <em>and titles</em> absent from raw DB + WAL bytes</td><td><code>grep</code> for planted secrets in db files</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Full-account JSON export; delete-account cascades and kills login</td><td>curl</td><td><span class="pill good">Pass</span> <span class="pill info">bug found &amp; fixed</span></td></tr>
+    <tr class="ok"><td>Learn pages public without a cookie; framework content verbatim</td><td>curl, browser</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>UI: login, home + review queue, session chat + artifact panel, calibration bars, Pause overlay with countdown, mobile layout</td><td>Browser (screenshots, desktop + 375px)</td><td><span class="pill good">Pass · 0 console errors</span></td></tr>
+    <tr class="ok"><td>Eval harness: 10 cases + anti-agreeable release gate (live API, Claude judge)</td><td><code>npm run evals</code> × 4 runs</td><td><span class="pill good">PASS 10/10</span></td></tr>
+    <tr class="ok"><td>Streaming (SSE): session/delta/done frames, live-typing UI, artifacts appended in real time, session persists if client disconnects mid-stream</td><td>curl SSE frames + browser (mock instance)</td><td><span class="pill good">Pass · 0 console errors</span></td></tr>
+    <tr class="pend"><td>Docker image build</td><td>—</td><td><span class="pill warn">Untested — Docker not installed on this Mac; standard Dockerfile, build on the droplet</span></td></tr>
+  </table></div>
+
+  <h3>v1.1 work order (July 3)</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Check</th><th>Method</th><th>Result</th></tr>
+    <tr class="ok"><td>Full gate with <strong>Haiku judge</strong> (coach stays on production Sonnet): 10/10, no case flipped vs the Sonnet-judged run; per-case scores within ±1</td><td><code>npm run evals</code></td><td><span class="pill good">PASS 10/10</span></td></tr>
+    <tr class="ok"><td>Smoke script (challenge-critical 001/002/004)</td><td><code>npm run evals:smoke</code></td><td><span class="pill good">PASS 3/3</span></td></tr>
+    <tr class="ok"><td>Per-call token usage + prompt-cache hit/miss logged to results.tsv (coach cache hit on 9/10 calls)</td><td>TSV columns</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>Rate limiting: login 429 after 10 attempts/15 min, register after 5, invites after 20/hr, with retry_after_s</td><td>curl (ephemeral instance)</td><td><span class="pill good">Pass</span></td></tr>
+    <tr class="ok"><td>PWA: manifest (standalone, sienna theme, maskable icons), service worker active, shell cached for offline, <code>/api/*</code> confirmed never cached, clean 375px render</td><td>Browser</td><td><span class="pill good">Pass</span> <span class="pill warn">Phone install: verify on device</span></td></tr>
+    <tr class="ok"><td>Essay wiring: .md renders in shell, .html serves verbatim with own styling, titles auto-extracted, hot pickup without restart</td><td>curl with temp files</td><td><span class="pill good">Pass — awaiting real files</span></td></tr>
+    <tr class="ok"><td>Backup script: <code>npm run backup</code> (sqlite3 .backup + ENCRYPTION_KEY reminder), documented in README</td><td>Created + documented</td><td><span class="pill good">Done</span></td></tr>
+    <tr class="ok"><td>Mock/test instances and throwaway accounts removed before deployment</td><td>Wiped data dirs, stopped servers</td><td><span class="pill good">Done</span></td></tr>
+  </table></div>
+
+  <h3>Bugs found during testing (both fixed)</h3>
+  <ul>
+    <li><strong>Account deletion failed</strong> with a foreign-key error — <code>invites.used_by</code> referenced the user without a cascade. Fixed by detaching invite references before delete; retested.</li>
+    <li><strong>Titles were stored in plaintext</strong> while bodies were encrypted — for this data a title like "Divorce timing" <em>is</em> the secret. Ledger and artifact titles are now AES-encrypted too; verified by scanning raw DB bytes for planted secrets.</li>
+  </ul>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section class="pane" id="arch">
+  <h2>Stack rationale</h2>
+  <ul>
+    <li><strong>Node 22 + Express, single process</strong> — fastest path to working, trivially debuggable, right-sized for 10–20 users. Clean JSON API under <code>/api</code> so a native mobile client can come later without rework.</li>
+    <li><strong>SQLite (better-sqlite3, WAL)</strong> — zero-ops, one-file backups, more than enough for this scale. Skipping a managed database was deliberate.</li>
+    <li><strong>AES-256-GCM field-level encryption</strong> — every sensitive field (session input, chat messages, artifact titles + bodies, ledger decision/context/assumptions/risks/reflections/model updates) is encrypted with <code>ENCRYPTION_KEY</code> before touching disk. Passwords: scrypt. Sessions: opaque tokens, sha256-hashed in DB, HttpOnly/SameSite cookies, secure flag in production.</li>
+    <li><strong>Two-model Claude setup</strong> — Haiku (<code>claude-haiku-4-5</code>) for classification, Sonnet (<code>claude-sonnet-5</code>) for coaching, both env-overridable; prompt caching on the big shared system prompt so per-session cost stays low.</li>
+    <li><strong>nodemailer over SMTP</strong> — works with Resend/Postmark/SES/Mailgun unchanged; logs to stdout when unconfigured so dev flows never block.</li>
+  </ul>
+
+  <h2>Layout</h2>
+  <div class="card filetree"><pre><code>app/
+├── src/
+│   ├── server.js     # Express app, all routes (~21 endpoints)
+│   ├── db.js         # SQLite schema + AES-256-GCM enc()/dec()
+│   ├── auth.js       # invites, scrypt, session cookies
+│   ├── coach.js      # Claude calls, artifact extraction, mock mode
+│   ├── prompts.js    # system-prompt assembly from content/ (verbatim)
+│   ├── mailer.js     # SMTP / stdout transport
+│   └── scheduler.js  # hourly tick: reminders + Monday digest
+├── content/          # the skill, ported byte-for-byte
+│   ├── SKILL.md · rubric.md
+│   ├── references/   # router + 9 frameworks + ledger template
+│   └── eval-cases/   # the 10 eval cases
+├── public/           # responsive vanilla-JS SPA (index/app/styles)
+├── evals/run-evals.js  # release gate
+├── scripts/create-invite.js
+├── Dockerfile · docker-compose.yml · .env.example · README.md</code></pre></div>
+
+  <h2>Key design decisions</h2>
+  <ul>
+    <li><strong>Routing enforced in code, not just prompt:</strong> the server re-orders frameworks if the classifier returns a non-calm signal without the System 1/2 checkpoint first, and truncates to 2 frameworks. Prompt drift can't break the acceptance rule.</li>
+    <li><strong>Artifacts via structured tags:</strong> the coach emits <code>&lt;artifact type="…" title="…"&gt;markdown&lt;/artifact&gt;</code>; the server parses, encrypts, stores, and replaces the block with a pointer in chat. This is what guarantees "no session ends in a wall of chat."</li>
+    <li><strong>Human-in-the-loop ledger:</strong> there is no code path where model output writes a ledger row. <code>POST /ledger-draft</code> returns JSON for a pre-filled form; only the user's submit persists.</li>
+    <li><strong>Mock LLM adapter</strong> (<code>LLM_PROVIDER=mock</code>): deterministic coach stub so the whole system is testable and demoable without an API key — also how this build was verified.</li>
+    <li><strong>First-boot bootstrap:</strong> an empty DB prints one invite code to the console; whoever registers with it becomes the owner. No seed scripts, no hardcoded admin.</li>
+  </ul>
+</section>
+
+<!-- ============ RUN & DEPLOY ============ -->
+<section class="pane" id="run">
+  <h2>Run it now (2 minutes)</h2>
+  <pre><code>cd app
+npm install
+cp .env.example .env
+# in .env:
+#   ENCRYPTION_KEY=$(openssl rand -hex 32)   ← back this up; data is unrecoverable without it
+#   ANTHROPIC_API_KEY=sk-ant-...
+npm run dev</code></pre>
+  <p>The console prints the first invite code — registering with it creates your <strong>owner</strong> account. Generate friend invites in <strong>Settings</strong>. Without <code>SMTP_HOST</code>, reminder emails print to stdout so you can see them working before wiring a provider.</p>
+
+  <div class="callout good"><strong>The real instance runs</strong> at <code>http://localhost:3199</code> — live Claude coach, your owner account, your encrypted data, streaming enabled. All throwaway test accounts and mock databases from the build have been removed.</div>
+
+  <h2>Release gate</h2>
+  <pre><code>npm run evals   # exits 1 unless all 10 cases pass the anti-agreeable gate</code></pre>
+  <p class="small">Run before shipping any prompt change. Results append to <code>evals/results.tsv</code> with the same columns as the skill's own results file.</p>
+
+  <h2>Deploy to your DigitalOcean droplet</h2>
+  <pre><code># on the droplet
+git clone &lt;repo&gt; &amp;&amp; cd app
+cp .env.example .env &amp;&amp; nano .env   # ENCRYPTION_KEY, ANTHROPIC_API_KEY, SMTP_*, BASE_URL, NODE_ENV=production
+docker compose up -d --build</code></pre>
+  <ul>
+    <li>Data lives in the <code>wisdom-data</code> Docker volume (SQLite + WAL — snapshot the volume or <code>sqlite3 .backup</code> for backups; safe while running).</li>
+    <li>Put Caddy or nginx in front for TLS — the session cookie is <code>secure</code> in production.</li>
+    <li><strong>≤2 GB droplet?</strong> Create a 2 GB swapfile before the first build (the native-module compile is memory-hungry and will OOM-thrash a small droplet — this has bitten us before): <code>fallocate -l 2G /swapfile &amp;&amp; chmod 600 /swapfile &amp;&amp; mkswap /swapfile &amp;&amp; swapon /swapfile</code></li>
+    <li>Email: any SMTP provider. Resend is the suggested default — create an API key, set <code>SMTP_HOST=smtp.resend.com</code>, <code>SMTP_USER=resend</code>, <code>SMTP_PASS=&lt;key&gt;</code>, and a verified <code>MAIL_FROM</code> domain.</li>
+  </ul>
+</section>
+
+<!-- ============ OPEN ITEMS ============ -->
+<section class="pane" id="next">
+  <div class="callout good"><strong>Nothing blocks sign-off.</strong> The eval gate passed 10/10 on July 3 (see Verification). Run <code>npm run evals</code> again after any future prompt change — it exits non-zero on any regression.</div>
+
+  <h2>Needs your input</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Item</th><th>Detail</th></tr>
+    <tr class="pend"><td><strong>The two essays (EN + 中文)</strong></td><td>The brief lists them as the Learn section's public front door, but no essay files exist in the project folder or the skill directory. Point me at them and they become two static Learn pages in minutes.</td></tr>
+    <tr class="pend"><td><strong>SMTP credentials</strong></td><td>Reminders + digests are built and tested against the stdout transport; they go live the moment SMTP env vars are set.</td></tr>
+    <tr class="pend"><td><strong>Deploy target</strong></td><td>Docker/compose files are ready; I had no droplet access from this session. Docker isn't installed on this Mac either, so the image build itself is untested (standard <code>node:22-slim</code> Dockerfile — first build happens on the droplet).</td></tr>
+  </table></div>
+
+  <h2>Phase 2 parking lot <span class="pill info">Out of scope, noted only</span></h2>
+  <ul>
+    <li>Native mobile app on the existing API; push-notification Pause triggers (brief explicitly defers).</li>
+    <li><s>Streaming coach responses</s> — shipped July 3 after owner feedback, together with an animated hourglass wait indicator.</li>
+    <li>Auto-improvement loop as a runnable workflow (<code>auto-improvement-loop.md</code> is ported into content; the eval harness + results.tsv give it everything it needs).</li>
+    <li>Weekly digest opt-out toggle in Settings (column exists, defaulted on for all users).</li>
+    <li>Ledger entry .md export using the full template (JSON export covers the data today; artifacts already export as .md).</li>
+  </ul>
+</section>
+</main>
+
+<script>
+  const tabs = document.querySelectorAll('.tabs button');
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    tabs.forEach((x) => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.pane').forEach((p) =>
+      p.classList.toggle('active', p.id === b.dataset.pane));
+    window.scrollTo({ top: 0 });
+  }));
+</script>
